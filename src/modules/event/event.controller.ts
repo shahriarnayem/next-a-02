@@ -29,3 +29,21 @@ export const getEventById = async (
   const event = await eventService.getEventById(eventId);
   sendSuccess(res, 200, "Event retrieved successfully", event);
 };
+
+export const updateEvent = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  const eventId = parseIdParam(req.params.id, "event ID");
+  const event = await eventService.updateEvent(eventId, req.user!, req.body);
+  sendSuccess(res, 200, "Event updated successfully", event);
+};
+
+export const deleteEvent = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  const eventId = parseIdParam(req.params.id, "event ID");
+  await eventService.deleteEvent(eventId, req.user!);
+  sendSuccess(res, 200, "Event deleted successfully", null);
+};

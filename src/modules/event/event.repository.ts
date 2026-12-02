@@ -1,5 +1,6 @@
+import { PoolClient } from "pg";
 import { query } from "../../config/db";
-import { CreateEventInput } from "./event.validation";
+import { CreateEventInput, UpdateEventInput } from "./event.validation";
 
 export interface EventRecord {
   id: number;
@@ -153,4 +154,89 @@ export const findEventByIdWithOrganizer = async (
     created_at: row.created_at,
     updated_at: row.updated_at,
   };
+};
+
+export const findEventByIdForUpdate = async (
+  client: PoolClient,
+  id: number
+): Promise<EventRecord | null> => {
+  const result = await client.query<EventRecord>(
+    `SELECT ${EVENT_COLUMNS}
+     FROM events
+     WHERE id = $1
+     FOR UPDATE`,
+    [id]
+  );
+  return result.rows[0] ?? null;
+};
+
+export const getConfirmedTicketsCount = async (
+  client: PoolClient,
+  eventId: number
+): Promise<number> => {
+  const result = await client.query<{ sold: number }>(
+    `SELECT COALESCE(SUM(tickets_booked), 0)::int AS sold
+     FROM bookings
+     WHERE event_id = $1 AND status = 'confirmed'`,
+    [eventId]
+  );
+  return result.rows[0].sold;
+};
+
+export const updateEventById = async (
+  client: PoolClient,
+  id: number,
+  input: UpdateEventInput,
+  availableSeats?: number
+): Promise<EventRecord> => {
+  const fields: string[] = [];
+  const values: unknown[] = [];
+
+  const addField = (column: string, value: unknown) => {
+    values.push(value);
+    fields.push(`${column} = $${values.length}`);
+  };
+
+  if (input.title !== undefined) addField("title", input.title);
+  if (input.description !== undefined) addField("description", input.description);
+  if (input.category !== undefined) addField("category", input.category);
+  if (input.date !== undefined) addField("date", new Date(input.date).toISOString());
+  if (input.location !== undefined) addField("location", input.location);
+  if (input.total_seats !== undefined) addField("total_seats", input.total_seats);
+  if (availableSeats !== undefined) addField("available_seats", availableSeats);
+  if (input.price !== undefined) addField("price", input.price.toFixed(2));
+
+  fields.push("updated_at = NOW()");
+  values.push(id);
+
+  const result = await client.query<EventRecord>(
+    `UPDATE events
+     SET ${fields.join(", ")}
+     WHERE id = $${values.length}
+     RETURNING ${EVENT_COLUMNS}`,
+    values
+  );
+
+  return result.rows[0];
+};
+
+export const hasConfirmedBookings = async (
+  client: PoolClient,
+  eventId: number
+): Promise<boolean> => {
+  const result = await client.query(
+    `SELECT 1
+     FROM bookings
+     WHERE event_id = $1 AND status = 'confirmed'
+     LIMIT 1`,
+    [eventId]
+  );
+  return result.rows.length > 0;
+};
+
+export const deleteEventById = async (
+  client: PoolClient,
+  id: number
+): Promise<void> => {
+  await client.query(`DELETE FROM events WHERE id = $1`, [id]);
 };
