@@ -1,0 +1,21 @@
+import { Request, Response } from "express";
+import { sendSuccess } from "../../utils/response";
+import * as eventService from "./event.service";
+
+export const createEvent = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  const event = await eventService.createEvent(req.user!.id, req.body);
+  sendSuccess(res, 201, "Event created successfully", event);
+};
+
+export const getAllEvents = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  const search =
+    typeof req.query.search === "string" ? req.query.search : undefined;
+  const events = await eventService.getAllEvents(search);
+  sendSuccess(res, 200, "Events retrieved successfully", events);
+};
