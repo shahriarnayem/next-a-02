@@ -1,10 +1,12 @@
 import app from "./app";
 import { pool } from "./config/db";
 import { env } from "./config/env";
+import { initSchema } from "./db/schema";
 
 const startServer = async (): Promise<void> => {
   try {
     await pool.query("SELECT 1");
+    await initSchema();
     console.log("Connected to PostgreSQL");
 
     const server = app.listen(env.port, () => {
