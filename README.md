@@ -2,7 +2,7 @@
 
 EventHive is a modular RESTful backend for managing community events, ticket reservations with seat inventory tracking, and role-based event administration.
 
-- **Live Deployment:** `https://your-deployment-url.onrender.com` *(update after deploying)*
+- **Live Deployment:** https://next-a-02.vercel.app
 - **Technical Interview Video:** `https://your-video-link` *(update after uploading)*
 
 ## Tech Stack
@@ -19,7 +19,6 @@ EventHive is a modular RESTful backend for managing community events, ticket res
 ```text
 ├── package.json
 ├── tsconfig.json
-├── .env.example
 ├── tests/
 │   └── api.test.ts
 └── src/
@@ -60,11 +59,7 @@ npm install
 
 ### 2. Configure environment variables
 
-Copy `.env.example` to `.env` and fill in your values:
-
-```bash
-cp .env.example .env
-```
+Create a `.env` file in the project root:
 
 ```env
 PORT=5000
