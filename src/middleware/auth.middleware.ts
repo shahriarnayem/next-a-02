@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from "express";
+import type {} from "../types/express";
 import { UserRole } from "../types/auth.types";
 import { AppError } from "../utils/appError";
 import { verifyToken } from "../utils/jwt";

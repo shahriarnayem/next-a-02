@@ -53,8 +53,8 @@ EventHive is a modular RESTful backend for managing community events, ticket res
 ### 1. Clone and install dependencies
 
 ```bash
-git clone https://github.com/shahriarnayem/eventhive-api.git
-cd eventhive-api
+git clone https://github.com/shahriarnayem/next-a-02.git
+cd next-a-02
 npm install
 ```
 

@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import type {} from "../../types/express";
 import { parseIdParam } from "../../middleware/validate.middleware";
 import { sendSuccess } from "../../utils/response";
 import * as bookingService from "./booking.service";

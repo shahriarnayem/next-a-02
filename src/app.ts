@@ -1,5 +1,6 @@
 import cors from "cors";
 import express, { Request, Response } from "express";
+import type {} from "./types/express";
 import { errorHandler, notFoundHandler } from "./middleware/error.middleware";
 import authRoutes from "./modules/auth/auth.route";
 import bookingRoutes from "./modules/booking/booking.route";
