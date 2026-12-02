@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import { parseIdParam } from "../../middleware/validate.middleware";
 import { sendSuccess } from "../../utils/response";
 import * as eventService from "./event.service";
 
@@ -18,4 +19,13 @@ export const getAllEvents = async (
     typeof req.query.search === "string" ? req.query.search : undefined;
   const events = await eventService.getAllEvents(search);
   sendSuccess(res, 200, "Events retrieved successfully", events);
+};
+
+export const getEventById = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  const eventId = parseIdParam(req.params.id, "event ID");
+  const event = await eventService.getEventById(eventId);
+  sendSuccess(res, 200, "Event retrieved successfully", event);
 };
